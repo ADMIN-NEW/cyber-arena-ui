@@ -1,0 +1,6 @@
+{
+  "name": "Kiber Arena — Neon Taktik Otishma",
+  "description": "Uzbek tilidagi 2D kiberpank taktik arena otishma o'yini: 5 geometrik jangchi, AI Sherik, TON kombo tizimi va Magazin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

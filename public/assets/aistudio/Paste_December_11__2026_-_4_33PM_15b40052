@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIBER-ARKADA: BENTLEY KAYS</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Orbitron for Cyberpunk Gaming Feel -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Three.js for interactive 3D prize showcase modal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        cyber: ['Orbitron', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#0a0b10',
+                        cyberCard: '#12141e',
+                        cyberGold: '#f5b800',
+                        cyberCyan: '#00f0ff',
+                        cyberPurple: '#a855f7',
+                    },
+                    animation: {
+                        'pulse-glow': 'pulseGlow 2.5s infinite ease-in-out',
+                        'float': 'float 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 18px rgba(245, 184, 0, 0.35)' },
+                            '50%': { boxShadow: '0 0 32px rgba(245, 184, 0, 0.75)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0a0b10;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(245, 184, 0, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 20%, rgba(0, 240, 255, 0.07) 0%, transparent 40%),
+                radial-gradient(circle at 50% 90%, rgba(168, 85, 247, 0.08) 0%, transparent 45%),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Liquid Glass Panel */
+        .glass-panel {
+            background: rgba(18, 20, 30, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+        }
+
+        .glass-card-gold {
+            background: linear-gradient(145deg, rgba(245, 184, 0, 0.14), rgba(18, 20, 30, 0.9));
+            border: 1px solid rgba(245, 184, 0, 0.45);
+            box-shadow: 0 0 25px rgba(245, 184, 0, 0.15);
+        }
+
+        .glass-card-purple {
+            background: linear-gradient(145deg, rgba(168, 85, 247, 0.14), rgba(18, 20, 30, 0.9));
+            border: 1px solid rgba(168, 85, 247, 0.45);
+            box-shadow: 0 0 25px rgba(168, 85, 247, 0.15);
+        }
+
+        .glass-card-cyan {
+            background: linear-gradient(145deg, rgba(0, 240, 255, 0.1), rgba(18, 20, 30, 0.9));
+            border: 1px solid rgba(0, 240, 255, 0.3);
+        }
+
+        .glass-card-common {
+            background: linear-gradient(145deg, rgba(148, 163, 184, 0.08), rgba(18, 20, 30, 0.9));
+            border: 1px solid rgba(148, 163, 184, 0.22);
+        }
+
+        /* Roulette Viewport Mask */
+        .roulette-mask {
+            mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0b10;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #272a3a;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f5b800;
+        }
+
+        /* Confetti Canvas */
+        #confettiCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-cyberGold selection:text-black">
+
+    <!-- Confetti Overlay -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyberGold to-amber-600 flex items-center justify-center shadow-lg shadow-cyberGold/30">
+                    <svg class="w-6 h-6 text-black" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zm0 7.5L4.5 6 12 2.5 19.5 6 12 9.5zm0 3.5l-10-5v4l10 5 10-5v-4l-10 5zm0 5l-10-5v4l10 5 10-5v-4l-10 5z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-cyber font-extrabold text-base sm:text-lg tracking-wider text-white">KIBER-ARKADA</span>
+                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest rounded-full bg-cyberGold/20 text-cyberGold border border-cyberGold/40">VIP</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Bentley Kays &bull; Eksklyuziv Avto-Ruletka</p>
+                </div>
+            </div>
+
+            <!-- Right Controls: Balance, Add Funds, Sound, Reset -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <!-- UC Balance Display (For Spinning) -->
+                <div class="flex items-center gap-2 bg-black/50 border border-cyberGold/40 px-3 py-1.5 rounded-xl shadow-inner">
+                    <div class="w-5 h-5 rounded-full bg-cyberGold/20 border border-cyberGold flex items-center justify-center text-cyberGold font-bold text-[10px]">
+                        UC
+                    </div>
+                    <div>
+                        <div class="text-[9px] uppercase tracking-wider text-slate-400 leading-none">UC Balans</div>
+                        <div id="ucBalanceDisplay" class="font-cyber font-bold text-xs sm:text-sm text-white">10,000 <span class="text-cyberGold text-[10px]">UC</span></div>
+                    </div>
+                    <button onclick="addTestUC()" title="Test uchun +2,000 UC qo'shish" class="ml-0.5 w-6 h-6 rounded-lg bg-cyberGold/20 hover:bg-cyberGold hover:text-black text-cyberGold font-bold text-xs transition flex items-center justify-center active:scale-95">
+                        +
+                    </button>
+                </div>
+
+                <!-- TON Balance Display (For Supercar Exchange) -->
+                <div class="flex items-center gap-2 bg-black/50 border border-cyberCyan/30 px-3 py-1.5 rounded-xl shadow-inner">
+                    <div class="w-5 h-5 rounded-full bg-cyberCyan/20 border border-cyberCyan flex items-center justify-center text-cyberCyan font-bold text-[10px]">
+                        💎
+                    </div>
+                    <div>
+                        <div class="text-[9px] uppercase tracking-wider text-slate-400 leading-none">TON Balans</div>
+                        <div id="tonBalanceDisplay" class="font-cyber font-bold text-xs sm:text-sm text-white">50,000 <span class="text-cyberCyan text-[10px]">TON</span></div>
+                    </div>
+                    <button onclick="addTestTON()" title="Test uchun +500,000 TON qo'shish" class="ml-0.5 w-6 h-6 rounded-lg bg-cyberCyan/20 hover:bg-cyberCyan hover:text-black text-cyberCyan font-bold text-xs transition flex items-center justify-center active:scale-95">
+                        +
+                    </button>
+                </div>
+
+                <!-- CAR ID Counter Badge -->
+                <div class="flex items-center gap-1.5 bg-purple-950/50 border border-cyberPurple/40 px-3 py-1.5 rounded-xl">
+                    <span class="text-sm">🎫</span>
+                    <div>
+                        <div class="text-[9px] uppercase tracking-wider text-purple-300 leading-none">CAR ID</div>
+                        <div id="carIdCountDisplay" class="font-cyber font-bold text-xs sm:text-sm text-white">0 <span class="text-cyberPurple text-[10px]">dona</span></div>
+                    </div>
+                </div>
+
+                <!-- View Switcher: User View vs Admin Panel -->
+                <div class="flex items-center bg-black/60 p-1 rounded-xl border border-white/10">
+                    <button id="viewUserBtn" onclick="switchAppMode('user')" class="px-2.5 py-1.5 rounded-lg bg-cyberGold text-black font-bold text-xs transition">
+                        Foydalanuvchi
+                    </button>
+                    <button id="viewAdminBtn" onclick="switchAppMode('admin')" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white font-bold text-xs transition flex items-center gap-1">
+                        <span>🛡️ Admin</span>
+                        <span id="adminArchiveAlertDot" class="hidden w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+                    </button>
+                </div>
+
+                <!-- Sound Toggle -->
+                <button id="soundToggleBtn" onclick="toggleSound()" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition active:scale-95" title="Ovozni yoqish/o'chirish">
+                    <svg id="soundOnIcon" class="w-4 h-4 text-cyberGold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                    </svg>
+                    <svg id="soundOffIcon" class="w-4 h-4 text-slate-500 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8 space-y-8 flex-grow">
+
+        <!-- Toast / Notification Banner -->
+        <div id="toastBanner" class="hidden glass-panel border-l-4 border-cyberGold px-4 py-3 rounded-xl flex items-center justify-between transition-all duration-300">
+            <div class="flex items-center gap-3">
+                <span id="toastIcon" class="text-xl">⚡</span>
+                <span id="toastMessage" class="text-sm font-medium text-white">Xabar</span>
+            </div>
+            <button onclick="hideToast()" class="text-slate-400 hover:text-white text-sm px-2">✕</button>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- USER VIEW CONTAINER                                                   -->
+        <!-- ===================================================================== -->
+        <div id="userViewContainer" class="space-y-8">
+
+            <!-- ARCHIVED / EXPIRED NOTICE FOR USERS (Shown when Case is hidden/expired) -->
+            <div id="userCaseUnavailableNotice" class="hidden glass-panel rounded-3xl p-8 sm:p-12 text-center border border-red-500/30 space-y-4">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-red-500/15 border border-red-500/40 flex items-center justify-center text-3xl">
+                    🔒
+                </div>
+                <h2 class="font-cyber text-xl sm:text-2xl font-black text-white">BENTLEY KAYS HOZIRCHA MAVJUD EMAS</h2>
+                <p id="userUnavailableReasonText" class="text-sm text-slate-400 max-w-lg mx-auto">
+                    Ushbu kaysning 15 kunlik muddati tugagan yoki administrator tomonidan vaqtincha olib tashlangan. Siz "Ayirboshlash (Magazin)" bo'limidan yig'ilgan TON yoki CAR ID orqali mashinalarni olishingiz mumkin!
+                </p>
+                <div class="pt-2">
+                    <button onclick="switchTab('exchange')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyberGold to-amber-500 text-black font-cyber font-bold text-sm shadow-lg">
+                        Ayirboshlash (Magazin) ga o'tish
+                    </button>
+                </div>
+            </div>
+
+            <!-- ACTIVE CASE SECTION (Hidden from users when removed or 15-day timer ends) -->
+            <div id="activeUserCaseWrapper" class="space-y-6">
+                <!-- Hero Header & Live 15-Day Countdown -->
+                <section class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-2">
+                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyberGold/10 border border-cyberGold/30 text-cyberGold text-xs font-semibold">
+                                <span class="w-2 h-2 rounded-full bg-cyberGold animate-ping"></span>
+                                <span>UC KAYS • 100 – 1,500 TON & CAR ID</span>
+                            </span>
+                            <!-- 15-Day Live Countdown Pill -->
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyberCyan/10 border border-cyberCyan/30 text-cyberCyan text-xs font-cyber font-bold">
+                                <span>⏳ Qolgan vaqt:</span>
+                                <span id="caseCountdownDisplay">15 kun 00:00:00</span>
+                            </span>
+                        </div>
+                        <h1 class="font-cyber text-2xl sm:text-4xl font-black tracking-tight text-white">
+                            BENTLEY <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyberGold via-amber-300 to-yellow-500">KAYS</span>
+                        </h1>
+                        <p class="text-slate-400 text-sm sm:text-base mt-1 max-w-2xl">
+                            Kaysni <span class="text-cyberGold font-semibold">UC</span> bilan aylantiring! <span class="text-cyberCyan font-semibold">100 dan 1,500 TON</span> gacha yuting yoki noyob <span class="text-cyberPurple font-semibold">CAR ID</span> tushirib, Magazinda Bentley avtomobillariga almashtiring!
+                        </p>
+                    </div>
+
+                    <!-- Dynamic Pricing Rule Card -->
+                    <div class="glass-panel rounded-2xl p-4 border border-cyberGold/30 w-full lg:w-auto flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-cyberGold/15 border border-cyberGold/40 flex items-center justify-center text-cyberGold font-cyber font-bold text-lg" id="multiplierBadge">
+                                1x
+                            </div>
+                            <div>
+                                <div class="text-xs text-slate-400">Aylantirishlar soni: <span id="spinCountDisplay" class="text-white font-bold">0</span></div>
+                                <div id="pricingStatusText" class="text-xs sm:text-sm font-semibold text-emerald-400">
+                                    Asosiy narx (2 ta aylantirishgacha 50 UC)
+                                </div>
+                                <div class="text-[11px] text-slate-400 mt-0.5">
+                                    2-aylantirishdan so'ng narx <span class="text-cyberGold font-semibold">1ga1 (+50 UC)</span> oshadi
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="resetPricingCycle()" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-300 transition active:scale-95">
+                            🔄 Narxni 0 ga qaytarish
+                        </button>
+                    </div>
+                </section>
+
+                <!-- MAIN SPINNER / ROULETTE ARENA -->
+                <section id="spinnerArenaSection" class="glass-panel rounded-3xl p-4 sm:p-6 relative overflow-hidden border border-white/10">
+                    <!-- FROZEN OVERLAY (Visible when Admin freezes the case) -->
+                    <div id="frozenCaseOverlay" class="hidden absolute inset-0 z-40 bg-[#07080d]/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
+                        <div class="w-16 h-16 rounded-2xl bg-sky-500/20 border border-sky-400/50 flex items-center justify-center text-3xl mb-3 shadow-[0_0_25px_rgba(56,189,248,0.4)]">
+                            ❄️
+                        </div>
+                        <h3 class="font-cyber text-xl sm:text-2xl font-black text-sky-300 tracking-wider">
+                            KAYS MUZLATILGAN (ADMIN TOMONIDAN)
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-300 max-w-md mt-2">
+                            Administrator ushbu kaysni vaqtincha muzlatib qo'ydi. Aylantirish to'xtatilgan, ammo Ayirboshlash (Magazin) bo'limi ishlamoqda.
+                        </p>
+                    </div>
+
+                    <!-- Decorative Top & Bottom Neon Lines -->
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-[2px] bg-gradient-to-r from-transparent via-cyberGold to-transparent"></div>
+                    <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-1/2 h-[2px] bg-gradient-to-r from-transparent via-cyberCyan to-transparent"></div>
+
+                    <!-- Spinner Header Info -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 px-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-cyber uppercase tracking-widest text-slate-400">UC Ruletka Lentasi</span>
+                            <span class="px-2 py-0.5 rounded bg-cyberGold/20 text-cyberGold border border-cyberGold/40 text-[11px] font-semibold">
+                                🏎️ 2x Bentley (2.5%) + 🎫 CAR ID (4%)
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs text-slate-400">
+                            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                <input type="checkbox" id="fastSpinToggle" class="accent-cyberGold w-4 h-4 rounded">
+                                <span>Tezkor ochish (Fast)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Roulette Viewport Container -->
+                    <div id="rouletteViewport" class="relative w-full h-52 sm:h-60 bg-[#07080c] rounded-2xl border border-white/10 overflow-hidden roulette-mask shadow-inner flex items-center">
+                        <!-- Center Winning Pointer / Laser Line -->
+                        <div class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 z-30 pointer-events-none flex flex-col items-center justify-between">
+                            <div class="w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[16px] border-t-cyberGold drop-shadow-[0_0_10px_rgba(245,184,0,0.9)]"></div>
+                            <div class="w-[3px] h-full bg-gradient-to-b from-cyberGold via-white to-cyberGold shadow-[0_0_15px_#f5b800]"></div>
+                            <div class="w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-b-[16px] border-b-cyberGold drop-shadow-[0_0_10px_rgba(245,184,0,0.9)]"></div>
+                        </div>
+
+                        <!-- Center Highlight Zone -->
+                        <div class="absolute top-2 bottom-2 left-1/2 -translate-x-1/2 w-40 sm:w-44 rounded-xl border border-cyberGold/30 bg-cyberGold/5 pointer-events-none z-10"></div>
+
+                        <!-- Sliding Tape Track -->
+                        <div id="rouletteTrack" class="flex items-center gap-3 px-4 will-change-transform" style="transform: translateX(0px);">
+                            <!-- Cards injected via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Controls & Spin CTA Bar -->
+                    <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-4">
+                        <!-- Main Spin Button -->
+                        <button id="spinBtn" onclick="startSpin()" class="w-full sm:w-auto min-w-[280px] px-8 py-4 rounded-2xl bg-gradient-to-r from-cyberGold via-amber-400 to-yellow-500 hover:from-amber-300 hover:to-cyberGold text-black font-cyber font-black text-base sm:text-lg tracking-wider shadow-lg shadow-cyberGold/30 animate-pulse-glow transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:animate-none flex items-center justify-center gap-3">
+                            <span>AYLANTIRISH</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-black/20 text-black font-extrabold text-sm" id="spinCostBtnLabel">
+                                50 UC
+                            </span>
+                        </button>
+
+                        <!-- Quick Go to Exchange Shop Button -->
+                        <button onclick="switchTab('exchange')" class="w-full sm:w-auto px-5 py-4 rounded-2xl bg-cyberPurple/20 hover:bg-cyberPurple/30 border border-cyberPurple/50 text-purple-200 font-bold text-sm transition flex items-center justify-center gap-2 active:scale-95">
+                            <span class="text-lg">🏎️</span>
+                            <span>Ayirboshlash (Magazin)</span>
+                        </button>
+                    </div>
+
+                    <!-- Pricing Step Progression Visual Bar -->
+                    <div class="mt-5 pt-4 border-t border-white/5 flex flex-wrap items-center justify-center gap-2 text-xs">
+                        <span class="text-slate-400 mr-1">UC Narx jadvali (1ga1 o'sish):</span>
+                        <span id="step1Tag" class="px-2.5 py-1 rounded-lg bg-cyberGold/20 border border-cyberGold text-cyberGold font-bold">1-spin: 50 UC</span>
+                        <span class="text-slate-600">→</span>
+                        <span id="step2Tag" class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">2-spin: 50 UC</span>
+                        <span class="text-slate-600">→</span>
+                        <span id="step3Tag" class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">3-spin: 100 UC</span>
+                        <span class="text-slate-600">→</span>
+                        <span id="step4Tag" class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">4-spin: 150 UC</span>
+                        <span class="text-slate-600">→</span>
+                        <span id="step5Tag" class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">5-spin: 200 UC...</span>
+                    </div>
+                </section>
+            </div>
+
+            <!-- NAVIGATION TABS: CASE LOOT | EXCHANGE SHOP (MAGAZIN) | GARAGE & INVENTORY -->
+            <section class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2 bg-black/40 p-1.5 rounded-2xl border border-white/10">
+                        <button id="tabContentsBtn" onclick="switchTab('contents')" class="px-4 py-2 rounded-xl bg-cyberGold text-black font-bold text-xs sm:text-sm transition">
+                            Kays Ichidagi Sovrinlar (10)
+                        </button>
+                        <button id="tabExchangeBtn" onclick="switchTab('exchange')" class="px-4 py-2 rounded-xl text-slate-300 hover:text-white font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+                            <span>🏎️ Ayirboshlash (Magazin)</span>
+                            <span class="px-1.5 py-0.5 rounded bg-cyberGold/20 text-cyberGold text-[10px]">2 Bentley</span>
+                        </button>
+                        <button id="tabInventoryBtn" onclick="switchTab('inventory')" class="px-4 py-2 rounded-xl text-slate-300 hover:text-white font-semibold text-xs sm:text-sm transition flex items-center gap-2">
+                            <span>Garaj va Inventar</span>
+                            <span id="inventoryCountBadge" class="px-2 py-0.5 rounded-full bg-cyberCyan/20 text-cyberCyan text-xs font-bold">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB 1: CASE ITEMS GRID -->
+                <div id="contentsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Populated dynamically via JS -->
+                </div>
+
+                <!-- TAB 2: AYIRBOSHLASH / MAGAZIN (SUPERCAR EXCHANGE SHOP) -->
+                <div id="exchangeSection" class="hidden space-y-5">
+                    <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-cyberGold/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="font-cyber text-lg sm:text-xl font-black text-white flex items-center gap-2">
+                                <span class="text-cyberGold">💎</span> EKSKLYUZIV AVTO MAGAZIN (AYIRBOSHLASH)
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                                Afsonaviy Bentley superkarlarini <span class="text-cyberCyan font-semibold">1,000,000 – 2,000,000 TON</span> evaziga yoki kaysdan tushgan maxsus <span class="text-cyberPurple font-semibold">1x CAR ID</span> kuponi orqali qo'lga kiriting!
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <button onclick="open3DShowcase()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-white flex items-center gap-2">
+                                <span>🔄 3D Showroom</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="supercarShopGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Supercar cards rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- TAB 3: USER GARAGE & INVENTORY -->
+                <div id="inventorySection" class="hidden">
+                    <div id="emptyInventoryMsg" class="glass-panel rounded-2xl p-10 text-center space-y-3">
+                        <div class="text-4xl">🚘</div>
+                        <h3 class="font-cyber text-lg font-bold text-white">Garaj va inventar bo'sh</h3>
+                        <p class="text-sm text-slate-400 max-w-md mx-auto">Kaysni aylantirib TON va CAR ID yuting, so'ngra Ayirboshlash (Magazin) bo'limidan Bentley avtomobillarini xarid qiling!</p>
+                    </div>
+                    <div id="inventoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- Won/Purchased items populated dynamically -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- ADMIN PANEL CONTAINER (Toggleable from Header)                        -->
+        <!-- ===================================================================== -->
+        <div id="adminViewContainer" class="hidden space-y-6">
+            <div class="glass-panel rounded-3xl p-6 border border-cyberPurple/40">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-cyberPurple/20 border border-cyberPurple/40 text-purple-300 text-xs font-cyber font-bold">
+                            ADMIN BOSHQARUV MARKAZI
+                        </span>
+                        <h2 class="font-cyber text-2xl font-black text-white mt-2">BENTLEY KAYS NAZORATI</h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                            Kaysni muzlatish, 15 kunlik muddatni boshqarish yoki foydalanuvchilardan yashirib Admin arxiviga o'tkazish.
+                        </p>
+                    </div>
+                    <button onclick="switchAppMode('user')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm transition">
+                        ← Foydalanuvchi ko'rinishiga qaytish
+                    </button>
+                </div>
+
+                <!-- Admin Status Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-6">
+                    <div class="bg-black/40 rounded-2xl p-4 border border-white/10">
+                        <div class="text-xs text-slate-400">Kays Joriy Holati</div>
+                        <div id="adminCaseStatusBadge" class="font-cyber text-lg font-bold text-emerald-400 mt-1">
+                            FAOL (OCHIQ)
+                        </div>
+                        <div id="adminVisibilityText" class="text-xs text-slate-400 mt-1">Foydalanuvchilarga ko'rinmoqda</div>
+                    </div>
+
+                    <div class="bg-black/40 rounded-2xl p-4 border border-white/10">
+                        <div class="text-xs text-slate-400">15 Kunlik Taymer (Muddat)</div>
+                        <div id="adminCountdownDisplay" class="font-cyber text-lg font-bold text-cyberCyan mt-1">
+                            15 kun 00:00:00
+                        </div>
+                        <div class="text-xs text-slate-400 mt-1">Muddat tugasa avtomatik arxivga tushadi</div>
+                    </div>
+
+                    <div class="bg-black/40 rounded-2xl p-4 border border-white/10">
+                        <div class="text-xs text-slate-400">O'yinchi Statistika (Test)</div>
+                        <div class="font-cyber text-sm font-bold text-white mt-1">
+                            Aylantirishlar: <span id="adminTotalSpins" class="text-cyberGold">0</span>
+                        </div>
+                        <div class="text-xs text-slate-400 mt-1">
+                            TON: <span id="adminUserTon">50,000</span> | CAR ID: <span id="adminUserCarId">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Control Actions -->
+                <div class="space-y-3">
+                    <h3 class="font-cyber text-sm font-bold text-slate-300 uppercase tracking-wider">Tezkor Admin Amallari</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <!-- Freeze / Unfreeze -->
+                        <button id="adminFreezeBtn" onclick="adminToggleFreeze()" class="p-4 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-left transition active:scale-95">
+                            <div class="text-2xl mb-1">❄️</div>
+                            <div id="adminFreezeBtnTitle" class="font-bold text-sm text-sky-300">Kaysni Muzlatish</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">Kays ko'rinadi, lekin aylantirib bo'lmaydi</div>
+                        </button>
+
+                        <!-- Remove / Archive Immediately -->
+                        <button onclick="adminArchiveCase('Admin tomonidan olib tashlandi')" class="p-4 rounded-2xl bg-red-500/15 hover:bg-red-500/25 border border-red-400/40 text-left transition active:scale-95">
+                            <div class="text-2xl mb-1">📥</div>
+                            <div class="font-bold text-sm text-red-300">Olib Tashlash (Arxiv)</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">Foydalanuvchilardan yashirib arxivga olish</div>
+                        </button>
+
+                        <!-- Simulate 15 Days Passing -->
+                        <button onclick="adminSimulate15DaysExpired()" class="p-4 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-left transition active:scale-95">
+                            <div class="text-2xl mb-1">⏩</div>
+                            <div class="font-bold text-sm text-amber-300">15 Kunni Tugatish (Test)</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">Muddat tugashini simulyatsiya qilish</div>
+                        </button>
+
+                        <!-- Restore & Reset 15 Days -->
+                        <button onclick="adminRestoreCase()" class="p-4 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-left transition active:scale-95">
+                            <div class="text-2xl mb-1">♻️</div>
+                            <div class="font-bold text-sm text-emerald-300">Qayta Faollashtirish</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">Kaysni tiklash va yangi 15 kun berish</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ADMIN ARCHIVE LIST (Shows archived cases hidden from users) -->
+                <div class="mt-8 pt-6 border-t border-white/10">
+                    <h3 class="font-cyber text-sm font-bold text-cyberGold uppercase tracking-wider mb-3">
+                        📁 Admin Arxivi (Foydalanuvchilarga Ko'rinmaydigan Kayslar)
+                    </h3>
+                    <div id="adminArchiveContainer">
+                        <!-- Dynamically rendered -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 py-5 px-4 text-center text-xs text-slate-500">
+        <p>KIBER-ARKADA &bull; Bentley Kays & Avto-Ayirboshlash Tizimi &bull; UC va TON iqtisodiyoti</p>
+    </footer>
+
+    <!-- WIN MODAL -->
+    <div id="winModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div id="winModalCard" class="glass-panel max-w-md w-full rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden border-2 border-cyberGold shadow-[0_0_50px_rgba(245,184,0,0.3)] transform transition-all scale-95 opacity-0">
+            <div id="winModalGlow" class="absolute -top-24 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full bg-cyberGold/25 blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 space-y-4">
+                <span id="winRarityBadge" class="inline-block px-3 py-1 rounded-full text-xs font-cyber font-bold uppercase tracking-widest bg-cyberGold/20 text-cyberGold border border-cyberGold/40">
+                    YUTUQ
+                </span>
+
+                <h2 class="font-cyber text-2xl sm:text-3xl font-black text-white">TABRIKLAYMIZ!</h2>
+
+                <!-- Visual Render of Won Item -->
+                <div id="winItemVisual" class="w-48 h-32 mx-auto flex items-center justify-center animate-float">
+                    <!-- Injected SVG -->
+                </div>
+
+                <div>
+                    <h3 id="winItemName" class="font-cyber text-xl font-bold text-cyberGold">1,500 TON</h3>
+                    <p id="winItemDesc" class="text-xs sm:text-sm text-slate-300 mt-1">Balansingizga qo'shildi</p>
+                </div>
+
+                <div id="winActionNote" class="bg-black/40 rounded-2xl p-3 border border-white/10 text-xs text-slate-300">
+                    Mukofot avtomatik hisobingizga o'tkazildi!
+                </div>
+
+                <div class="pt-2">
+                    <button onclick="closeWinModal()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-cyberGold to-amber-500 text-black font-extrabold text-sm shadow-lg shadow-cyberGold/25 transition active:scale-95">
+                        Davom etish
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3D BENTLEY SHOWCASE MODAL -->
+    <div id="showcase3DModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+        <div class="glass-panel max-w-2xl w-full rounded-3xl p-5 sm:p-6 border border-cyberCyan/40 relative">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h3 class="font-cyber text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                        <span class="text-cyberGold">3D</span> BENTLEY SHOWROOM
+                    </h3>
+                    <p class="text-xs text-slate-400">Modelni aylantirish uchun sichqoncha yoki barmoq bilan suring</p>
+                </div>
+                <button onclick="close3DShowcase()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold">✕</button>
+            </div>
+
+            <!-- Model Switcher -->
+            <div class="flex gap-2 mb-3">
+                <button id="btn3DGold" onclick="set3DCarModel('gold')" class="flex-1 py-2 px-3 rounded-xl bg-cyberGold text-black font-bold text-xs sm:text-sm transition">
+                    1. Bentley Continental GT (Gold)
+                </button>
+                <button id="btn3DBlack" onclick="set3DCarModel('black')" class="flex-1 py-2 px-3 rounded-xl bg-white/10 text-slate-200 font-bold text-xs sm:text-sm transition">
+                    2. Bentley Bentayga Mansory (Cyber)
+                </button>
+            </div>
+
+            <!-- Three.js Canvas Container -->
+            <div id="threeContainer" class="w-full h-64 sm:h-80 rounded-2xl bg-[#07080d] border border-white/10 overflow-hidden relative cursor-grab active:cursor-grabbing"></div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. CUSTOM SVG ARTWORK RENDERER (Bentley Supercars, CAR ID, TON & Items)
+         * ============================================================================
+         */
+        function getItemSVG(id) {
+            switch (id) {
+                case 'bentley_gt':
+                    // Lime-Green Bentley Continental GTC Convertible Render
+                    return `
+                    <svg viewBox="0 0 240 120" class="w-full h-full drop-shadow-[0_10px_14px_rgba(132,204,22,0.45)]">
+                        <defs>
+                            <linearGradient id="limeBody" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#bef264"/>
+                                <stop offset="45%" stop-color="#84cc16"/>
+                                <stop offset="100%" stop-color="#3f6212"/>
+                            </linearGradient>
+                            <linearGradient id="windshieldGlass" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#1e293b"/>
+                                <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.5"/>
+                                <stop offset="100%" stop-color="#0f172a"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Underglow shadow -->
+                        <ellipse cx="120" cy="102" rx="98" ry="8" fill="#84cc16" opacity="0.25"/>
+                        <!-- Convertible Seats -->
+                        <path d="M112 52 L118 38 L128 38 L126 52 Z" fill="#18181b"/>
+                        <path d="M140 52 L146 38 L156 38 L154 52 Z" fill="#18181b"/>
+                        <!-- Windshield -->
+                        <path d="M84 53 L103 33 L110 35 L95 53 Z" fill="url(#windshieldGlass)" stroke="#94a3b8" stroke-width="1.5"/>
+                        <!-- Main GT Body -->
+                        <path d="M18 76 C22 60, 44 52, 85 52 L162 51 C195 51, 216 58, 222 72 L224 85 C224 89, 216 92, 204 92 L32 92 C20 92, 15 86, 18 76 Z" fill="url(#limeBody)"/>
+                        <!-- Side Sculpt Line -->
+                        <path d="M48 70 Q120 64 198 68" stroke="#ecfccb" stroke-width="1.5" fill="none" opacity="0.7"/>
+                        <!-- Bentley Matrix Grille & Wing Emblem -->
+                        <path d="M17 72 L28 70 L28 85 L18 85 Z" fill="#090d16" stroke="#334155" stroke-width="1"/>
+                        <ellipse cx="36" cy="72" rx="7" ry="4" fill="#e0f2fe" stroke="#ffffff" stroke-width="1"/>
+                        <!-- Front & Rear Wheels -->
+                        <g>
+                            <circle cx="62" cy="88" r="18" fill="#090a0f" stroke="#1e293b" stroke-width="2"/>
+                            <circle cx="62" cy="88" r="11" fill="#1e293b" stroke="#a3e635" stroke-width="1.5"/>
+                            <circle cx="62" cy="88" r="4" fill="#84cc16"/>
+                        </g>
+                        <g>
+                            <circle cx="182" cy="88" r="18" fill="#090a0f" stroke="#1e293b" stroke-width="2"/>
+                            <circle cx="182" cy="88" r="11" fill="#1e293b" stroke="#a3e635" stroke-width="1.5"/>
+                            <circle cx="182" cy="88" r="4" fill="#84cc16"/>
+                        </g>
+                    </svg>`;
+
+                case 'bentley_bentayga':
+                    // Cyber Black & Purple Bentley Bentayga Mansory SUV Render
+                    return `
+                    <svg viewBox="0 0 240 120" class="w-full h-full drop-shadow-[0_10px_14px_rgba(168,85,247,0.45)]">
+                        <defs>
+                            <linearGradient id="mansoryBody" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#312e81"/>
+                                <stop offset="40%" stop-color="#11131f"/>
+                                <stop offset="100%" stop-color="#05060a"/>
+                            </linearGradient>
+                            <linearGradient id="purpleAccent" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#c084fc"/>
+                                <stop offset="100%" stop-color="#7e22ce"/>
+                            </linearGradient>
+                        </defs>
+                        <ellipse cx="120" cy="103" rx="100" ry="8" fill="#a855f7" opacity="0.28"/>
+                        <!-- SUV Roof & Cabin -->
+                        <path d="M72 50 L96 27 L186 27 L208 50 Z" fill="#0f172a" stroke="#a855f7" stroke-width="1.5"/>
+                        <path d="M82 48 L100 31 L142 31 L142 48 Z" fill="#1e1b4b"/>
+                        <path d="M148 31 L182 31 L198 48 L148 48 Z" fill="#1e1b4b"/>
+                        <!-- Mansory Widebody Chassis -->
+                        <path d="M16 74 C18 55, 42 48, 76 48 L206 48 C218 48, 225 58, 225 74 L225 87 C225 91, 218 93, 206 93 L28 93 C18 93, 14 86, 16 74 Z" fill="url(#mansoryBody)" stroke="url(#purpleAccent)" stroke-width="1.5"/>
+                        <!-- Neon Purple Aero Skirt -->
+                        <path d="M35 88 L205 88" stroke="#c084fc" stroke-width="2.5" stroke-linecap="round"/>
+                        <!-- LED Headlight -->
+                        <ellipse cx="32" cy="67" rx="8" ry="4.5" fill="#e879f9" stroke="#ffffff" stroke-width="1"/>
+                        <!-- Forged Mansory Wheels -->
+                        <g>
+                            <circle cx="60" cy="88" r="19" fill="#050508" stroke="#a855f7" stroke-width="2"/>
+                            <circle cx="60" cy="88" r="11" fill="#1e1b4b" stroke="#e879f9" stroke-width="1.5"/>
+                            <circle cx="60" cy="88" r="4" fill="#c084fc"/>
+                        </g>
+                        <g>
+                            <circle cx="182" cy="88" r="19" fill="#050508" stroke="#a855f7" stroke-width="2"/>
+                            <circle cx="182" cy="88" r="11" fill="#1e1b4b" stroke="#e879f9" stroke-width="1.5"/>
+                            <circle cx="182" cy="88" r="4" fill="#c084fc"/>
+                        </g>
+                    </svg>`;
+
+                case 'car_id':
+                    // Holographic Gold & Purple CAR ID Voucher
+                    return `
+                    <svg viewBox="0 0 180 110" class="w-full h-full drop-shadow-[0_6px_14px_rgba(245,184,0,0.45)]">
+                        <defs>
+                            <linearGradient id="carIdGrad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#f5b800"/>
+                                <stop offset="50%" stop-color="#a855f7"/>
+                                <stop offset="100%" stop-color="#00f0ff"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="16" y="14" width="148" height="82" rx="14" fill="#12141e" stroke="url(#carIdGrad)" stroke-width="3"/>
+                        <rect x="24" y="22" width="132" height="66" rx="9" fill="url(#carIdGrad)" opacity="0.14"/>
+                        <circle cx="48" cy="55" r="18" fill="#f5b800" opacity="0.2" stroke="#f5b800" stroke-width="1.5"/>
+                        <text x="48" y="60" text-anchor="middle" fill="#fde047" font-size="18">🔑</text>
+                        <text x="110" y="50" text-anchor="middle" fill="#ffffff" font-family="Orbitron, sans-serif" font-weight="900" font-size="16">CAR ID</text>
+                        <text x="110" y="68" text-anchor="middle" fill="#fde047" font-family="Inter, sans-serif" font-weight="700" font-size="9">BENTLEY PASS</text>
+                    </svg>`;
+
+                case 'ton_1500':
+                case 'ton_1000':
+                case 'ton_500':
+                case 'ton_250':
+                case 'ton_100': {
+                    const amount = id.replace('ton_', '');
+                    const isHigh = Number(amount) >= 1000;
+                    const primary = isHigh ? '#c084fc' : '#00f0ff';
+                    const secondary = isHigh ? '#7e22ce' : '#0284c7';
+                    return `
+                    <svg viewBox="0 0 160 110" class="w-full h-full drop-shadow-[0_6px_12px_rgba(0,240,255,0.35)]">
+                        <polygon points="80,10 125,38 80,96 35,38" fill="${secondary}" opacity="0.35" stroke="${primary}" stroke-width="2.5"/>
+                        <polygon points="80,10 105,38 80,96 55,38" fill="${primary}" opacity="0.3"/>
+                        <line x1="35" y1="38" x2="125" y2="38" stroke="#ffffff" stroke-width="1.5" opacity="0.7"/>
+                        <rect x="38" y="64" width="84" height="24" rx="8" fill="#090d16" stroke="${primary}" stroke-width="1.5"/>
+                        <text x="80" y="80" text-anchor="middle" fill="#ffffff" font-family="Orbitron, sans-serif" font-weight="800" font-size="12">${amount} TON</text>
+                    </svg>`;
+                }
+
+                case 'vip_pass':
+                    return `
+                    <svg viewBox="0 0 160 110" class="w-full h-full">
+                        <path d="M35 72 L45 34 L68 54 L80 26 L92 54 L115 34 L125 72 Z" fill="#f5b800" opacity="0.25" stroke="#f5b800" stroke-width="2.5" stroke-linejoin="round"/>
+                        <rect x="35" y="76" width="90" height="14" rx="5" fill="#f5b800"/>
+                        <text x="80" y="86" text-anchor="middle" fill="#000000" font-family="Orbitron, sans-serif" font-weight="900" font-size="9">VIP STATUS</text>
+                    </svg>`;
+
+                default:
+                    // Titan Cyber Armor
+                    return `
+                    <svg viewBox="0 0 160 110" class="w-full h-full">
+                        <path d="M80 14 L122 30 L116 68 C112 84, 96 94, 80 99 C64 94, 48 84, 44 68 L38 30 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+                        <path d="M80 26 L106 37 L102 64 C99 75, 90 83, 80 87 C70 83, 61 75, 58 64 L54 37 Z" fill="#00f0ff" opacity="0.18"/>
+                        <text x="80" y="62" text-anchor="middle" fill="#e0f2fe" font-family="Orbitron, sans-serif" font-weight="800" font-size="11">ARMOR</text>
+                    </svg>`;
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 2. CASE LOOT POOL (Includes 2 Mythic Supercars + 100-1500 TON & 4% CAR ID)
+         *    Total Chance = 100%
+         * ============================================================================
+         */
+        const CASE_ITEMS = [
+            {
+                id: 'bentley_gt',
+                name: 'Bentley Continental GTC',
+                subtitle: 'Lime Green Superkar (To\'g\'ridan-to\'g\'ri)',
+                rarity: 'mythic',
+                rarityLabel: 'MIFIK SUPERKAR • 1.5%',
+                chance: 1.5,
+                rewardType: 'supercar',
+                rewardAmount: 1,
+                cardClass: 'glass-card-gold',
+                badgeClass: 'bg-cyberGold/25 text-cyberGold border-cyberGold/60'
+            },
+            {
+                id: 'bentley_bentayga',
+                name: 'Bentley Bentayga Mansory',
+                subtitle: 'Cyber Black Limited SUV',
+                rarity: 'mythic',
+                rarityLabel: 'MIFIK SUPERKAR • 1.0%',
+                chance: 1.0,
+                rewardType: 'supercar',
+                rewardAmount: 1,
+                cardClass: 'glass-card-purple',
+                badgeClass: 'bg-cyberPurple/25 text-purple-300 border-cyberPurple/60'
+            },
+            {
+                id: 'car_id',
+                name: 'CAR ID (Superkar Kuponi)',
+                subtitle: 'Magazinda Bentley olish uchun',
+                rarity: 'legendary',
+                rarityLabel: 'AFSONAVIY • 4.0%',
+                chance: 4.0,
+                rewardType: 'car_id',
+                rewardAmount: 1,
+                cardClass: 'glass-card-gold',
+                badgeClass: 'bg-cyberGold/20 text-cyberGold border-cyberGold/40'
+            },
+            {
+                id: 'ton_1500',
+                name: '1,500 TON Kristall',
+                subtitle: 'Maksimal TON yutug\'i',
+                rarity: 'epic',
+                rarityLabel: 'EPIK • 6.0%',
+                chance: 6.0,
+                rewardType: 'ton',
+                rewardAmount: 1500,
+                cardClass: 'glass-card-purple',
+                badgeClass: 'bg-cyberPurple/20 text-purple-300 border-cyberPurple/40'
+            },
+            {
+                id: 'ton_1000',
+                name: '1,000 TON Kristall',
+                subtitle: 'Katta TON paketi',
+                rarity: 'epic',
+                rarityLabel: 'EPIK • 9.0%',
+                chance: 9.0,
+                rewardType: 'ton',
+                rewardAmount: 1000,
+                cardClass: 'glass-card-purple',
+                badgeClass: 'bg-cyberPurple/20 text-purple-300 border-cyberPurple/40'
+            },
+            {
+                id: 'ton_500',
+                name: '500 TON Kristall',
+                subtitle: 'O\'rta TON mukofoti',
+                rarity: 'rare',
+                rarityLabel: 'NOYOB • 14.0%',
+                chance: 14.0,
+                rewardType: 'ton',
+                rewardAmount: 500,
+                cardClass: 'glass-card-cyan',
+                badgeClass: 'bg-cyberCyan/20 text-cyberCyan border-cyberCyan/40'
+            },
+            {
+                id: 'ton_250',
+                name: '250 TON Token',
+                subtitle: 'Barqaror TON jamg\'arma',
+                rarity: 'rare',
+                rarityLabel: 'NOYOB • 18.0%',
+                chance: 18.0,
+                rewardType: 'ton',
+                rewardAmount: 250,
+                cardClass: 'glass-card-cyan',
+                badgeClass: 'bg-cyberCyan/20 text-cyberCyan border-cyberCyan/40'
+            },
+            {
+                id: 'ton_100',
+                name: '100 TON Token',
+                subtitle: 'Boshlang\'ich TON bonusi',
+                rarity: 'common',
+                rarityLabel: 'ODDIY • 23.5%',
+                chance: 23.5,
+                rewardType: 'ton',
+                rewardAmount: 100,
+                cardClass: 'glass-card-common',
+                badgeClass: 'bg-slate-700/60 text-slate-300 border-slate-600'
+            },
+            {
+                id: 'vip_pass',
+                name: 'VIP Status (14 kun)',
+                subtitle: 'Kiber-Arkada Imtiyozi',
+                rarity: 'common',
+                rarityLabel: 'ODDIY • 11.5%',
+                chance: 11.5,
+                rewardType: 'item',
+                rewardAmount: 1,
+                cardClass: 'glass-card-common',
+                badgeClass: 'bg-slate-700/60 text-slate-300 border-slate-600'
+            },
+            {
+                id: 'cyber_armor',
+                name: 'Titan Kiber-Zirh',
+                subtitle: 'Maksimal Himoya Komplekti',
+                rarity: 'common',
+                rarityLabel: 'ODDIY • 11.5%',
+                chance: 11.5,
+                rewardType: 'item',
+                rewardAmount: 1,
+                cardClass: 'glass-card-common',
+                badgeClass: 'bg-slate-700/60 text-slate-300 border-slate-600'
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * 3. SUPERCAR EXCHANGE SHOP CATALOG (1.2M - 1.8M TON or 1x CAR ID)
+         * ============================================================================
+         */
+        const SUPERCAR_SHOP = [
+            {
+                id: 'bentley_gt',
+                name: 'Bentley Continental GT',
+                edition: 'Gold Cyber Edition • 6.0L W12',
+                tonPrice: 1200000, // 1,200,000 TON
+                carIdPrice: 1,     // 1x CAR ID
+                cardClass: 'glass-card-gold',
+                badgeText: 'EKSKLYUZIV KUPE'
+            },
+            {
+                id: 'bentley_bentayga',
+                name: 'Bentley Bentayga Mansory',
+                edition: 'Cyber Black Edition • Limited SUV',
+                tonPrice: 1800000, // 1,800,000 TON
+                carIdPrice: 1,     // 1x CAR ID
+                cardClass: 'glass-card-purple',
+                badgeText: 'LIMITED MANSORY'
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * 4. APPLICATION STATE, 15-DAY TIMER & ADMIN CONTROLS
+         * ============================================================================
+         */
+        const BASE_UC_PRICE = 50;
+        const FIFTEEN_DAYS_SECONDS = 15 * 24 * 60 * 60; // 1,296,000 seconds
+
+        let state = {
+            ucBalance: 10000,
+            tonBalance: 50000,
+            carIdCount: 0,
+            spinsCompleted: 0,
+            isSpinning: false,
+            soundEnabled: true,
+            inventory: [],
+            // Case Lifecycle & Admin States
+            caseStatus: 'active', // 'active' | 'frozen' | 'archived'
+            archiveReason: '',
+            remainingSeconds: FIFTEEN_DAYS_SECONDS
+        };
+
+        function getCurrentSpinCost() {
+            if (state.spinsCompleted < 2) {
+                return BASE_UC_PRICE;
+            }
+            return BASE_UC_PRICE * state.spinsCompleted;
+        }
+
+        function getCurrentMultiplier() {
+            return state.spinsCompleted < 2 ? 1 : state.spinsCompleted;
+        }
+
+        // Format seconds into "15 kun HH:MM:SS"
+        function formatCountdown(totalSec) {
+            if (totalSec <= 0) return '00 kun 00:00:00';
+            const days = Math.floor(totalSec / 86400);
+            const hours = Math.floor((totalSec % 86400) / 3600);
+            const mins = Math.floor((totalSec % 3600) / 60);
+            const secs = totalSec % 60;
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${days} kun ${pad(hours)}:${pad(mins)}:${pad(secs)}`;
+        }
+
+        // Live 1-second timer tick for the 15-day expiration
+        setInterval(() => {
+            if (state.caseStatus !== 'archived' && state.remainingSeconds > 0) {
+                state.remainingSeconds -= 1;
+                if (state.remainingSeconds <= 0) {
+                    // Automatically archive to Admin Panel and hide from users!
+                    adminArchiveCase('15 kunlik muddat avtomatik tugadi', true);
+                } else {
+                    const formatted = formatCountdown(state.remainingSeconds);
+                    const userCd = document.getElementById('caseCountdownDisplay');
+                    const adminCd = document.getElementById('adminCountdownDisplay');
+                    if (userCd) userCd.textContent = formatted;
+                    if (adminCd) adminCd.textContent = formatted;
+                }
+            }
+        }, 1000);
+
+        /**
+         * ============================================================================
+         * 5. WEB AUDIO API SOUND ENGINE
+         * ============================================================================
+         */
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTickSound() {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.045);
+
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.045);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.05);
+            } catch (e) {}
+        }
+
+        function playWinSound(isJackpot) {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                const notes = isJackpot 
+                    ? [523.25, 659.25, 783.99, 1046.50, 1318.51]
+                    : [440, 554.37, 659.25];
+                
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = isJackpot ? 'sawtooth' : 'sine';
+                    const startTime = audioCtx.currentTime + idx * 0.09;
+                    osc.frequency.setValueAtTime(freq, startTime);
+
+                    gain.gain.setValueAtTime(0.14, startTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.45);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(startTime);
+                    osc.stop(startTime + 0.46);
+                });
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('soundOnIcon').classList.toggle('hidden', !state.soundEnabled);
+            document.getElementById('soundOffIcon').classList.toggle('hidden', state.soundEnabled);
+            showToast(state.soundEnabled ? 'Ovoz effektlari yoqildi 🔊' : 'Ovoz effektlari o\'chirildi 🔇');
+        }
+
+        /**
+         * ============================================================================
+         * 6. ROULETTE TAPE GENERATION & WEIGHTED PROBABILITY ENGINE
+         * ============================================================================
+         */
+        const TOTAL_TAPE_CARDS = 65;
+        const WINNING_INDEX = 52;
+
+        function pickWeightedItem() {
+            const totalWeight = CASE_ITEMS.reduce((sum, item) => sum + item.chance, 0);
+            let rand = Math.random() * totalWeight;
+            for (const item of CASE_ITEMS) {
+                if (rand < item.chance) return item;
+                rand -= item.chance;
+            }
+            return CASE_ITEMS[CASE_ITEMS.length - 1];
+        }
+
+        function createTapeCardHTML(item) {
+            return `
+                <div class="shrink-0 w-40 h-44 sm:h-48 rounded-2xl ${item.cardClass} p-3 flex flex-col items-center justify-between select-none relative overflow-hidden">
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-cyber font-bold uppercase border ${item.badgeClass}">
+                        ${item.rarityLabel.split('•')[0].trim()}
+                    </span>
+                    <div class="w-32 h-24 flex items-center justify-center">
+                        ${getItemSVG(item.id)}
+                    </div>
+                    <div class="text-center w-full">
+                        <div class="text-xs font-bold text-white truncate">${item.name}</div>
+                        <div class="text-[10px] text-slate-400 truncate">${item.subtitle}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function populateInitialTape() {
+            const track = document.getElementById('rouletteTrack');
+            track.style.transition = 'none';
+            track.style.transform = 'translateX(0px)';
+            let html = '';
+            for (let i = 0; i < 20; i++) {
+                html += createTapeCardHTML(pickWeightedItem());
+            }
+            track.innerHTML = html;
+        }
+
+        function startSpin() {
+            if (state.isSpinning) return;
+
+            if (state.caseStatus === 'frozen') {
+                showToast('Kays administrator tomonidan muzlatilgan!', '❄️');
+                return;
+            }
+            if (state.caseStatus === 'archived') {
+                showToast('Ushbu kays yopilgan yoki muddati tugagan!', '🔒');
+                return;
+            }
+
+            const cost = getCurrentSpinCost();
+            if (state.ucBalance < cost) {
+                showToast(`UC balans yetarli emas! Kerakli summa: ${cost} UC. Yuqoridagi "+" tugmasini bosing.`, '⚠️');
+                return;
+            }
+
+            // Deduct UC cost
+            state.ucBalance -= cost;
+            state.isSpinning = true;
+            updateAllUI();
+
+            const spinBtn = document.getElementById('spinBtn');
+            spinBtn.disabled = true;
+
+            // Pick weighted reward (100-1500 TON, 4% CAR ID, or items)
+            const wonItem = pickWeightedItem();
+
+            // Build 65-card roulette tape
+            const track = document.getElementById('rouletteTrack');
+            track.style.transition = 'none';
+            track.style.transform = 'translateX(0px)';
+
+            let tapeHTML = '';
+            for (let i = 0; i < TOTAL_TAPE_CARDS; i++) {
+                const item = (i === WINNING_INDEX) ? wonItem : pickWeightedItem();
+                tapeHTML += createTapeCardHTML(item);
+            }
+            track.innerHTML = tapeHTML;
+            void track.offsetWidth;
+
+            const viewportWidth = document.getElementById('rouletteViewport').offsetWidth;
+            const actualCardEl = track.children[0];
+            const cardWidth = actualCardEl.offsetWidth;
+            const gap = 12;
+            const paddingLeft = 16;
+
+            const winningCardCenter = paddingLeft + (WINNING_INDEX * (cardWidth + gap)) + (cardWidth / 2);
+            const randomJitter = Math.floor(Math.random() * 56) - 28;
+            const targetTranslateX = -(winningCardCenter - (viewportWidth / 2) + randomJitter);
+
+            const isFast = document.getElementById('fastSpinToggle').checked;
+            const durationMs = isFast ? 1800 : 4800;
+
+            let lastCardPassed = -1;
+            const startTime = performance.now();
+
+            function trackTickLoop(now) {
+                if (!state.isSpinning) return;
+                const style = window.getComputedStyle(track);
+                const matrix = new WebKitCSSMatrix(style.transform);
+                const currentX = Math.abs(matrix.m41) + (viewportWidth / 2);
+                const currentCardIdx = Math.floor(currentX / (cardWidth + gap));
+
+                if (currentCardIdx !== lastCardPassed) {
+                    lastCardPassed = currentCardIdx;
+                    playTickSound();
+                }
+
+                if (now - startTime < durationMs) {
+                    requestAnimationFrame(trackTickLoop);
+                }
+            }
+            requestAnimationFrame(trackTickLoop);
+
+            track.style.transition = `transform ${durationMs}ms cubic-bezier(0.12, 0.85, 0.18, 1)`;
+            track.style.transform = `translateX(${targetTranslateX}px)`;
+
+            setTimeout(() => {
+                state.isSpinning = false;
+                state.spinsCompleted += 1;
+                spinBtn.disabled = false;
+
+                // Credit reward directly based on type
+                let isJackpot = false;
+                if (wonItem.rewardType === 'supercar') {
+                    isJackpot = true;
+                    state.inventory.unshift({
+                        id: wonItem.id,
+                        name: wonItem.name,
+                        subtitle: wonItem.subtitle,
+                        badgeLabel: 'MIFIK SUPERKAR • KAYS',
+                        cardClass: wonItem.cardClass
+                    });
+                } else if (wonItem.rewardType === 'ton') {
+                    state.tonBalance += wonItem.rewardAmount;
+                    if (wonItem.rewardAmount >= 1000) isJackpot = true;
+                } else if (wonItem.rewardType === 'car_id') {
+                    state.carIdCount += wonItem.rewardAmount;
+                    isJackpot = true;
+                } else {
+                    state.inventory.unshift({
+                        id: wonItem.id,
+                        name: wonItem.name,
+                        subtitle: wonItem.subtitle,
+                        badgeLabel: 'KAYS SOVRINI',
+                        cardClass: wonItem.cardClass
+                    });
+                }
+
+                updateAllUI();
+                playWinSound(isJackpot);
+                if (isJackpot) launchConfetti();
+                openWinModal(wonItem);
+            }, durationMs + 150);
+        }
+
+        /**
+         * ============================================================================
+         * 7. SUPERCAR EXCHANGE SHOP (AYIRBOSHLASH / MAGAZIN)
+         * ============================================================================
+         */
+        function renderSupercarShop() {
+            const grid = document.getElementById('supercarShopGrid');
+            grid.innerHTML = SUPERCAR_SHOP.map(car => {
+                const canAffordTon = state.tonBalance >= car.tonPrice;
+                const canAffordCarId = state.carIdCount >= car.carIdPrice;
+
+                return `
+                <div class="rounded-3xl ${car.cardClass} p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-3 py-1 rounded-full text-[11px] font-cyber font-bold uppercase bg-black/50 text-cyberGold border border-cyberGold/40">
+                            ${car.badgeText}
+                        </span>
+                        <span class="text-xs text-slate-300 font-semibold">Mavjud: Cheksiz</span>
+                    </div>
+
+                    <div class="h-40 sm:h-48 my-3 flex items-center justify-center animate-float">
+                        ${getItemSVG(car.id)}
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <h3 class="font-cyber text-xl sm:text-2xl font-black text-white">${car.name}</h3>
+                            <p class="text-xs sm:text-sm text-slate-300">${car.edition}</p>
+                        </div>
+
+                        <!-- Dual Exchange Buttons: TON OR CAR ID -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-white/10">
+                            <!-- Option 1: Pay with TON (1.2M or 1.8M TON) -->
+                            <button onclick="exchangeCarWithTON('${car.id}')" class="py-3 px-4 rounded-xl ${canAffordTon ? 'bg-gradient-to-r from-cyberCyan to-sky-400 text-black hover:opacity-95' : 'bg-white/5 border border-white/10 text-slate-400 hover:bg-white/10'} font-extrabold text-xs sm:text-sm transition active:scale-95 flex flex-col items-center justify-center">
+                                <span class="text-[10px] uppercase opacity-80">TON orqali olish</span>
+                                <span class="font-cyber text-sm">${car.tonPrice.toLocaleString()} TON</span>
+                            </button>
+
+                            <!-- Option 2: Pay with 1x CAR ID -->
+                            <button onclick="exchangeCarWithCarId('${car.id}')" class="py-3 px-4 rounded-xl ${canAffordCarId ? 'bg-gradient-to-r from-cyberGold to-amber-500 text-black hover:opacity-95 shadow-lg shadow-cyberGold/25' : 'bg-white/5 border border-white/10 text-slate-400 hover:bg-white/10'} font-extrabold text-xs sm:text-sm transition active:scale-95 flex flex-col items-center justify-center">
+                                <span class="text-[10px] uppercase opacity-80">Kupon orqali olish</span>
+                                <span class="font-cyber text-sm">🎫 ${car.carIdPrice}x CAR ID</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function exchangeCarWithTON(carId) {
+            const car = SUPERCAR_SHOP.find(c => c.id === carId);
+            if (!car) return;
+
+            if (state.tonBalance < car.tonPrice) {
+                showToast(`TON yetarli emas! Sizda: ${state.tonBalance.toLocaleString()} TON. Kerak: ${car.tonPrice.toLocaleString()} TON.`, '⚠️');
+                return;
+            }
+
+            state.tonBalance -= car.tonPrice;
+            state.inventory.unshift({
+                id: car.id,
+                name: car.name,
+                subtitle: car.edition,
+                badgeLabel: 'SUPERKAR • TON',
+                cardClass: car.cardClass
+            });
+
+            playWinSound(true);
+            launchConfetti();
+            updateAllUI();
+            showToast(`Tabriklaymiz! "${car.name}" ${car.tonPrice.toLocaleString()} TON evaziga Garajingizga qo'shildi!`, '🏎️');
+        }
+
+        function exchangeCarWithCarId(carId) {
+            const car = SUPERCAR_SHOP.find(c => c.id === carId);
+            if (!car) return;
+
+            if (state.carIdCount < car.carIdPrice) {
+                showToast(`Sizda CAR ID kuponi yo'q! Kaysni aylantirib CAR ID tushiring.`, '🎫');
+                return;
+            }
+
+            state.carIdCount -= car.carIdPrice;
+            state.inventory.unshift({
+                id: car.id,
+                name: car.name,
+                subtitle: car.edition,
+                badgeLabel: 'SUPERKAR • CAR ID',
+                cardClass: car.cardClass
+            });
+
+            playWinSound(true);
+            launchConfetti();
+            updateAllUI();
+            showToast(`Ajoyib! 1x CAR ID kuponi orqali "${car.name}" avtomobilini qo'lga kiritdingiz!`, '🏆');
+        }
+
+        /**
+         * ============================================================================
+         * 8. ADMIN PANEL LOGIC (Freeze, Archive/Hide, 15-Day Expiry, Restore)
+         * ============================================================================
+         */
+        function switchAppMode(mode) {
+            const userView = document.getElementById('userViewContainer');
+            const adminView = document.getElementById('adminViewContainer');
+            const userBtn = document.getElementById('viewUserBtn');
+            const adminBtn = document.getElementById('viewAdminBtn');
+
+            if (mode === 'user') {
+                userView.classList.remove('hidden');
+                adminView.classList.add('hidden');
+                userBtn.className = 'px-2.5 py-1.5 rounded-lg bg-cyberGold text-black font-bold text-xs transition';
+                adminBtn.className = 'px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white font-bold text-xs transition flex items-center gap-1';
+            } else {
+                userView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                adminBtn.className = 'px-2.5 py-1.5 rounded-lg bg-cyberPurple text-white font-bold text-xs transition flex items-center gap-1';
+                userBtn.className = 'px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white font-bold text-xs transition';
+                updateAdminUI();
+            }
+        }
+
+        function adminToggleFreeze() {
+            if (state.caseStatus === 'archived') {
+                showToast('Kays arxivda! Avval "Qayta Faollashtirish" tugmasini bosing.', '⚠️');
+                return;
+            }
+            if (state.caseStatus === 'active') {
+                state.caseStatus = 'frozen';
+                showToast('Kays muzlatildi! Foydalanuvchilar uni aylantira olmaydi.', '❄️');
+            } else {
+                state.caseStatus = 'active';
+                showToast('Kays muzdan chiqarildi va yana faol!', '✅');
+            }
+            updateAllUI();
+        }
+
+        function adminArchiveCase(reason, isAuto = false) {
+            if (state.isSpinning) return;
+            state.caseStatus = 'archived';
+            state.archiveReason = reason || 'Admin tomonidan olib tashlandi';
+            updateAllUI();
+
+            if (isAuto) {
+                showToast('15 kunlik muddat tugadi! Bentley Kays avtomatik Admin arxiviga o\'tkazildi.', '⏳');
+            } else {
+                showToast('Bentley Kays olib tashlandi va Admin arxiviga joylashtirildi.', '📥');
+            }
+        }
+
+        function adminSimulate15DaysExpired() {
+            state.remainingSeconds = 0;
+            adminArchiveCase('15 kunlik muddat avtomatik tugadi', true);
+        }
+
+        function adminRestoreCase() {
+            state.caseStatus = 'active';
+            state.archiveReason = '';
+            state.remainingSeconds = FIFTEEN_DAYS_SECONDS;
+            updateAllUI();
+            showToast('Bentley Kays qayta faollashtirildi! Yangi 15 kunlik taymer ishga tushdi.', '♻️');
+        }
+
+        function updateAdminUI() {
+            const statusBadge = document.getElementById('adminCaseStatusBadge');
+            const visText = document.getElementById('adminVisibilityText');
+            const freezeTitle = document.getElementById('adminFreezeBtnTitle');
+            const archiveContainer = document.getElementById('adminArchiveContainer');
+            const alertDot = document.getElementById('adminArchiveAlertDot');
+
+            document.getElementById('adminCountdownDisplay').textContent = formatCountdown(state.remainingSeconds);
+            document.getElementById('adminTotalSpins').textContent = state.spinsCompleted;
+            document.getElementById('adminUserTon').textContent = state.tonBalance.toLocaleString();
+            document.getElementById('adminUserCarId').textContent = state.carIdCount;
+
+            if (state.caseStatus === 'active') {
+                statusBadge.textContent = 'FAOL (OCHIQ)';
+                statusBadge.className = 'font-cyber text-lg font-bold text-emerald-400 mt-1';
+                visText.textContent = 'Foydalanuvchilarga ko\'rinmoqda';
+                freezeTitle.textContent = 'Kaysni Muzlatish';
+                alertDot.classList.add('hidden');
+            } else if (state.caseStatus === 'frozen') {
+                statusBadge.textContent = 'MUZLATILGAN ❄️';
+                statusBadge.className = 'font-cyber text-lg font-bold text-sky-400 mt-1';
+                visText.textContent = 'Ko\'rinadi, lekin aylantirish bloklangan';
+                freezeTitle.textContent = 'Muzdan Chiqarish';
+                alertDot.classList.add('hidden');
+            } else {
+                statusBadge.textContent = 'ARXIVDA (YASHIRIN) 🔒';
+                statusBadge.className = 'font-cyber text-lg font-bold text-red-400 mt-1';
+                visText.textContent = 'Foydalanuvchilardan butunlay yashirilgan';
+                freezeTitle.textContent = 'Kaysni Muzlatish';
+                alertDot.classList.remove('hidden');
+            }
+
+            if (state.caseStatus === 'archived') {
+                archiveContainer.innerHTML = `
+                    <div class="rounded-2xl bg-red-950/30 border border-red-500/40 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-xl bg-red-500/20 flex items-center justify-center text-2xl">📦</div>
+                            <div>
+                                <div class="font-cyber font-bold text-white text-sm">BENTLEY KAYS (Yashirilgan)</div>
+                                <div class="text-xs text-red-300 mt-0.5">Sabab: ${state.archiveReason}</div>
+                            </div>
+                        </div>
+                        <button onclick="adminRestoreCase()" class="px-4 py-2 rounded-xl bg-emerald-500 text-black font-bold text-xs transition hover:bg-emerald-400">
+                            ♻️ Qayta tiklash (15 kun)
+                        </button>
+                    </div>
+                `;
+            } else {
+                archiveContainer.innerHTML = `
+                    <div class="rounded-2xl bg-black/30 border border-white/5 p-6 text-center text-xs text-slate-400">
+                        Hozircha arxivga tushgan kayslar yo'q. Kays foydalanuvchilar uchun ochiq.
+                    </div>
+                `;
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 9. UI SYNCHRONIZATION, TABS, MODALS & CONFETTI
+         * ============================================================================
+         */
+        function updateAllUI() {
+            // Balances
+            document.getElementById('ucBalanceDisplay').innerHTML = `${state.ucBalance.toLocaleString()} <span class="text-cyberGold text-[10px]">UC</span>`;
+            document.getElementById('tonBalanceDisplay').innerHTML = `${state.tonBalance.toLocaleString()} <span class="text-cyberCyan text-[10px]">TON</span>`;
+            document.getElementById('carIdCountDisplay').innerHTML = `${state.carIdCount} <span class="text-cyberPurple text-[10px]">dona</span>`;
+
+            // Spin Pricing
+            document.getElementById('spinCountDisplay').textContent = state.spinsCompleted;
+            const nextCost = getCurrentSpinCost();
+            const multiplier = getCurrentMultiplier();
+            document.getElementById('spinCostBtnLabel').textContent = `${nextCost} UC`;
+            document.getElementById('multiplierBadge').textContent = `${multiplier}x`;
+
+            const statusEl = document.getElementById('pricingStatusText');
+            if (state.spinsCompleted < 2) {
+                const remainingBase = 2 - state.spinsCompleted;
+                statusEl.textContent = `Asosiy narx (${remainingBase} ta aylantirish qoldi: 50 UC)`;
+                statusEl.className = 'text-xs sm:text-sm font-semibold text-emerald-400';
+            } else {
+                statusEl.textContent = `1ga1 ko'payish faol! Keyingi narx: ${nextCost} UC (${multiplier}x)`;
+                statusEl.className = 'text-xs sm:text-sm font-semibold text-cyberGold';
+            }
+
+            // Step tags
+            for (let i = 1; i <= 5; i++) {
+                const el = document.getElementById(`step${i}Tag`);
+                if (!el) continue;
+                const activeStep = Math.min(state.spinsCompleted + 1, 5);
+                el.className = (i === activeStep)
+                    ? 'px-2.5 py-1 rounded-lg bg-cyberGold/25 border border-cyberGold text-cyberGold font-bold shadow-sm'
+                    : 'px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-400';
+            }
+
+            // Case Visibility & Freeze State for Users
+            const activeWrapper = document.getElementById('activeUserCaseWrapper');
+            const unavailableNotice = document.getElementById('userCaseUnavailableNotice');
+            const frozenOverlay = document.getElementById('frozenCaseOverlay');
+            const spinBtn = document.getElementById('spinBtn');
+
+            if (state.caseStatus === 'archived') {
+                activeWrapper.classList.add('hidden');
+                unavailableNotice.classList.remove('hidden');
+                document.getElementById('userUnavailableReasonText').textContent =
+                    `Holat: ${state.archiveReason}. Ushbu kays endi foydalanuvchilarga ko'rinmaydi. Yig'ilgan TON yoki CAR ID orqali Magazindan foydalanishingiz mumkin!`;
+            } else {
+                activeWrapper.classList.remove('hidden');
+                unavailableNotice.classList.add('hidden');
+                if (state.caseStatus === 'frozen') {
+                    frozenOverlay.classList.remove('hidden');
+                    spinBtn.disabled = true;
+                } else {
+                    frozenOverlay.classList.add('hidden');
+                    if (!state.isSpinning) spinBtn.disabled = false;
+                }
+            }
+
+            document.getElementById('inventoryCountBadge').textContent = state.inventory.length;
+            renderSupercarShop();
+            renderInventory();
+            updateAdminUI();
+        }
+
+        function renderCaseContents() {
+            const grid = document.getElementById('contentsGrid');
+            grid.innerHTML = CASE_ITEMS.map(item => `
+                <div class="rounded-2xl ${item.cardClass} p-4 flex flex-col justify-between transition hover:-translate-y-1 duration-200 relative overflow-hidden">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-cyber font-bold uppercase border ${item.badgeClass}">
+                            ${item.rarityLabel.split('•')[0].trim()}
+                        </span>
+                        <span class="text-xs font-bold text-slate-300 bg-black/40 px-2 py-0.5 rounded-md border border-white/10">
+                            ${item.chance}% imkoniyat
+                        </span>
+                    </div>
+
+                    <div class="h-28 flex items-center justify-center my-1">
+                        ${getItemSVG(item.id)}
+                    </div>
+
+                    <div class="mt-2 pt-2 border-t border-white/10">
+                        <h4 class="font-bold text-sm text-white leading-tight">${item.name}</h4>
+                        <p class="text-[11px] text-slate-400 mt-0.5">${item.subtitle}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderInventory() {
+            const grid = document.getElementById('inventoryGrid');
+            const emptyMsg = document.getElementById('emptyInventoryMsg');
+
+            if (state.inventory.length === 0) {
+                emptyMsg.classList.remove('hidden');
+                grid.innerHTML = '';
+                return;
+            }
+
+            emptyMsg.classList.add('hidden');
+            grid.innerHTML = state.inventory.map((item, idx) => `
+                <div class="rounded-2xl ${item.cardClass} p-4 flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-cyber font-bold uppercase bg-cyberGold/20 text-cyberGold border border-cyberGold/40">
+                            ${item.badgeLabel}
+                        </span>
+                        <span class="text-[11px] text-slate-400">#${idx + 1}</span>
+                    </div>
+                    <div class="h-28 flex items-center justify-center my-1">
+                        ${getItemSVG(item.id)}
+                    </div>
+                    <div class="mt-2 pt-2 border-t border-white/10">
+                        <h4 class="font-bold text-sm text-white truncate">${item.name}</h4>
+                        <p class="text-[11px] text-slate-400 truncate">${item.subtitle}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openWinModal(item) {
+            const modal = document.getElementById('winModal');
+            const card = document.getElementById('winModalCard');
+
+            document.getElementById('winRarityBadge').textContent = item.rarityLabel;
+            document.getElementById('winItemVisual').innerHTML = getItemSVG(item.id);
+            document.getElementById('winItemName').textContent = item.name;
+            document.getElementById('winItemDesc').textContent = item.subtitle;
+
+            const noteEl = document.getElementById('winActionNote');
+            if (item.rewardType === 'supercar') {
+                noteEl.innerHTML = `🎉 JACKPOT! <span class="text-cyberGold font-bold">${item.name}</span> to'g'ridan-to'g'ri <span class="text-white font-bold">Garajingizga</span> qo'shildi!`;
+            } else if (item.rewardType === 'ton') {
+                noteEl.innerHTML = `Hisobingizga <span class="text-cyberCyan font-bold">+${item.rewardAmount.toLocaleString()} TON</span> qo'shildi!`;
+            } else if (item.rewardType === 'car_id') {
+                noteEl.innerHTML = `Tabriklaymiz! Sizga <span class="text-cyberGold font-bold">1x CAR ID</span> tushdi! Endi "Ayirboshlash (Magazin)" bo'limidan istalgan Bentley mashinasini bepul olishingiz mumkin!`;
+            } else {
+                noteEl.innerHTML = `Ushbu mukofot <span class="text-white font-bold">Garaj va Inventar</span> bo'limiga joylashtirildi.`;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                card.classList.remove('scale-95', 'opacity-0');
+                card.classList.add('scale-100', 'opacity-100');
+            }, 20);
+        }
+
+        function closeWinModal() {
+            const modal = document.getElementById('winModal');
+            const card = document.getElementById('winModalCard');
+            card.classList.remove('scale-100', 'opacity-100');
+            card.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 200);
+        }
+
+        function switchTab(tab) {
+            const tabs = {
+                contents: { btn: document.getElementById('tabContentsBtn'), sec: document.getElementById('contentsGrid') },
+                exchange: { btn: document.getElementById('tabExchangeBtn'), sec: document.getElementById('exchangeSection') },
+                inventory: { btn: document.getElementById('tabInventoryBtn'), sec: document.getElementById('inventorySection') }
+            };
+
+            Object.keys(tabs).forEach(key => {
+                const isSelected = key === tab;
+                tabs[key].sec.classList.toggle('hidden', !isSelected);
+                if (isSelected) {
+                    tabs[key].btn.className = 'px-4 py-2 rounded-xl bg-cyberGold text-black font-bold text-xs sm:text-sm transition flex items-center gap-1.5';
+                } else {
+                    tabs[key].btn.className = 'px-4 py-2 rounded-xl text-slate-300 hover:text-white font-semibold text-xs sm:text-sm transition flex items-center gap-1.5';
+                }
+            });
+        }
+
+        function addTestUC() {
+            state.ucBalance += 2000;
+            updateAllUI();
+            showToast('Balansga +2,000 UC qo\'shildi!', '🪙');
+        }
+
+        function addTestTON() {
+            state.tonBalance += 500000;
+            updateAllUI();
+            showToast('Balansga +500,000 TON qo\'shildi!', '💎');
+        }
+
+        function resetPricingCycle() {
+            if (state.isSpinning) return;
+            state.spinsCompleted = 0;
+            updateAllUI();
+            showToast('Aylantirishlar soni 0 ga qaytarildi. Boshlang\'ich narx: 50 UC.', '🔄');
+        }
+
+        function showToast(msg, icon = '⚡') {
+            const banner = document.getElementById('toastBanner');
+            document.getElementById('toastMessage').textContent = msg;
+            document.getElementById('toastIcon').textContent = icon;
+            banner.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(hideToast, 4200);
+        }
+
+        function hideToast() {
+            document.getElementById('toastBanner').classList.add('hidden');
+        }
+
+        function launchConfetti() {
+            const canvas = document.getElementById('confettiCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#f5b800', '#00f0ff', '#a855f7', '#ffffff', '#fde047'];
+            const particles = Array.from({ length: 110 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                w: Math.random() * 10 + 5,
+                h: Math.random() * 6 + 3,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vy: Math.random() * 4 + 2.5,
+                vx: Math.random() * 3 - 1.5,
+                rot: Math.random() * 360
+            }));
+
+            let frame = 0;
+            function animateConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.y += p.vy;
+                    p.x += p.vx;
+                    p.rot += 4;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                frame++;
+                if (frame < 160) {
+                    requestAnimationFrame(animateConfetti);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            animateConfetti();
+        }
+
+        /**
+         * ============================================================================
+         * 10. INTERACTIVE 3D THREE.JS BENTLEY SHOWROOM
+         * ============================================================================
+         */
+        let threeScene, threeCamera, threeRenderer, carGroup, is3DInitialized = false;
+        let isDragging3D = false, prevMouseX = 0;
+
+        function open3DShowcase() {
+            const modal = document.getElementById('showcase3DModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            if (!is3DInitialized) {
+                initThreeJS();
+                is3DInitialized = true;
+            }
+            set3DCarModel('gold');
+        }
+
+        function close3DShowcase() {
+            const modal = document.getElementById('showcase3DModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function initThreeJS() {
+            const container = document.getElementById('threeContainer');
+            threeScene = new THREE.Scene();
+
+            threeCamera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+            threeCamera.position.set(4.5, 2.3, 5.2);
+            threeCamera.lookAt(0, 0.5, 0);
+
+            threeRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            threeRenderer.setSize(container.clientWidth, container.clientHeight);
+            threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(threeRenderer.domElement);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+            threeScene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xf5b800, 1.4);
+            dirLight.position.set(5, 8, 5);
+            threeScene.add(dirLight);
+
+            const cyanLight = new THREE.PointLight(0x00f0ff, 1.2, 15);
+            cyanLight.position.set(-4, 2, -4);
+            threeScene.add(cyanLight);
+
+            const baseGeo = new THREE.CylinderGeometry(2.8, 3.0, 0.15, 48);
+            const baseMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.8, roughness: 0.2 });
+            threeScene.add(new THREE.Mesh(baseGeo, baseMat));
+
+            const ringGeo = new THREE.RingGeometry(2.75, 2.85, 48);
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0xf5b800, side: THREE.DoubleSide });
+            const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+            ringMesh.rotation.x = -Math.PI / 2;
+            ringMesh.position.y = 0.08;
+            threeScene.add(ringMesh);
+
+            carGroup = new THREE.Group();
+            threeScene.add(carGroup);
+
+            container.addEventListener('mousedown', (e) => { isDragging3D = true; prevMouseX = e.clientX; });
+            window.addEventListener('mouseup', () => { isDragging3D = false; });
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging3D || !carGroup) return;
+                carGroup.rotation.y += (e.clientX - prevMouseX) * 0.012;
+                prevMouseX = e.clientX;
+            });
+
+            container.addEventListener('touchstart', (e) => { isDragging3D = true; prevMouseX = e.touches[0].clientX; });
+            window.addEventListener('touchend', () => { isDragging3D = false; });
+            window.addEventListener('touchmove', (e) => {
+                if (!isDragging3D || !carGroup) return;
+                carGroup.rotation.y += (e.touches[0].clientX - prevMouseX) * 0.015;
+                prevMouseX = e.touches[0].clientX;
+            });
+
+            function animate3D() {
+                requestAnimationFrame(animate3D);
+                if (!isDragging3D && carGroup) {
+                    carGroup.rotation.y += 0.008;
+                }
+                threeRenderer.render(threeScene, threeCamera);
+            }
+            animate3D();
+        }
+
+        function set3DCarModel(type) {
+            if (!carGroup) return;
+            while (carGroup.children.length > 0) {
+                carGroup.remove(carGroup.children[0]);
+            }
+
+            const isGold = type === 'gold';
+            document.getElementById('btn3DGold').className = isGold
+                ? 'flex-1 py-2 px-3 rounded-xl bg-cyberGold text-black font-bold text-xs sm:text-sm transition'
+                : 'flex-1 py-2 px-3 rounded-xl bg-white/10 text-slate-200 font-bold text-xs sm:text-sm transition';
+            document.getElementById('btn3DBlack').className = !isGold
+                ? 'flex-1 py-2 px-3 rounded-xl bg-cyberPurple text-white font-bold text-xs sm:text-sm transition'
+                : 'flex-1 py-2 px-3 rounded-xl bg-white/10 text-slate-200 font-bold text-xs sm:text-sm transition';
+
+            const bodyColor = isGold ? 0xf5b800 : 0x11131f;
+            const trimColor = isGold ? 0xfff099 : 0xa855f7;
+
+            const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColor, metalness: 0.85, roughness: 0.2 });
+            const cabinMat = new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.9, roughness: 0.1 });
+            const wheelMat = new THREE.MeshStandardMaterial({ color: 0x050508, roughness: 0.6 });
+            const rimMat = new THREE.MeshBasicMaterial({ color: trimColor });
+
+            const chassisHeight = isGold ? 0.55 : 0.72;
+            const chassis = new THREE.Mesh(new THREE.BoxGeometry(3.8, chassisHeight, 1.65), bodyMat);
+            chassis.position.y = 0.55;
+            carGroup.add(chassis);
+
+            const cabinLength = isGold ? 1.9 : 2.5;
+            const cabinHeight = isGold ? 0.45 : 0.55;
+            const cabin = new THREE.Mesh(new THREE.BoxGeometry(cabinLength, cabinHeight, 1.42), cabinMat);
+            cabin.position.set(isGold ? -0.2 : -0.35, 0.55 + chassisHeight / 2 + cabinHeight / 2 - 0.02, 0);
+            carGroup.add(cabin);
+
+            const lightMat = new THREE.MeshBasicMaterial({ color: isGold ? 0xffffff : 0x00f0ff });
+            const hl1 = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 16), lightMat);
+            hl1.position.set(1.9, 0.6, 0.55);
+            const hl2 = hl1.clone();
+            hl2.position.z = -0.55;
+            carGroup.add(hl1, hl2);
+
+            const wheelPositions = [
+                [1.15, 0.36, 0.82], [1.15, 0.36, -0.82],
+                [-1.15, 0.36, 0.82], [-1.15, 0.36, -0.82]
+            ];
+            wheelPositions.forEach(([x, y, z]) => {
+                const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.22, 24), wheelMat);
+                wheel.rotation.x = Math.PI / 2;
+                wheel.position.set(x, y, z);
+
+                const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.24, 16), rimMat);
+                rim.rotation.x = Math.PI / 2;
+                rim.position.set(x, y, z);
+
+                carGroup.add(wheel, rim);
+            });
+        }
+
+        // Initialize on Window Load
+        window.onload = function () {
+            populateInitialTape();
+            renderCaseContents();
+            updateAllUI();
+        };
+    </script>
+</body>
+</html>
